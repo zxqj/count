@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Omega II — Strategy Index Quiz</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel2:#1e2740; --ink:#e8edf7; --muted:#93a0bd;
+    --line:#2b3653; --accent:#4f8cff; --good:#39d98a; --bad:#ff6b6b; --warn:#ffcc5c;
+    --chip:#243154; --felt:#0b6b3a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 800px at 70% -10%, #1a2540 0, transparent 60%), var(--bg);
+    color:var(--ink); font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--accent)}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 16px 80px}
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  h1{font-size:20px;margin:0;letter-spacing:.2px}
+  h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px;letter-spacing:.4px;text-transform:uppercase}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card + .card{margin-top:14px}
+  h2{font-size:15px;margin:0 0 10px;color:var(--ink)}
+  p.hint{color:var(--muted);margin:4px 0 14px;font-size:13px}
+  .cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+  label.opt{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:11px 12px;cursor:pointer;transition:border-color .15s,background .15s}
+  label.opt:hover{border-color:#3b64b0}
+  label.opt input{margin-top:2px;transform:scale(1.15)}
+  label.opt .t{font-weight:600}
+  label.opt .d{color:var(--muted);font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg button{background:var(--panel2);color:var(--ink);border:0;padding:8px 14px;cursor:pointer;font:inherit}
+  .seg button.on{background:var(--accent);color:#04122e;font-weight:700}
+  button.btn{background:var(--accent);color:#04122e;border:0;border-radius:10px;padding:11px 18px;font:inherit;
+    font-weight:700;cursor:pointer}
+  button.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:600}
+  button.btn.warn{background:var(--warn);color:#2a1e00}
+  button.btn:disabled{opacity:.45;cursor:not-allowed}
+  .spacer{flex:1}
+  /* quiz */
+  .qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .catlbl{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--warn);font-weight:700}
+  .progress{height:8px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+  .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#7db0ff);width:0}
+  .counts{color:var(--muted);font-size:13px}
+  .counts b{color:var(--ink)}
+  .table-felt{background:linear-gradient(180deg,#0e7a44,#0a5c34);border:1px solid #0a4527;border-radius:16px;
+    padding:22px;margin:14px 0;text-align:center;box-shadow:inset 0 2px 30px rgba(0,0,0,.35)}
+  .felt-lbl{color:#bff3d3;font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:12px}
+  .cards{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
+  .cgroup{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .cgroup .who{color:#d8ffe9;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+  .hand{display:flex;gap:6px}
+  .pcard{width:52px;height:72px;background:#fdfdfb;border-radius:8px;color:#12203a;display:flex;
+    align-items:center;justify-content:center;font-weight:800;font-size:22px;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative}
+  .pcard.red{color:#c62828}
+  .pcard .suit{position:absolute;bottom:5px;right:7px;font-size:12px;font-weight:700}
+  .vsub{color:#bff3d3;font-size:12px;margin-top:6px}
+  /* answer */
+  .ans{margin-top:6px}
+  .ans .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .abtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:11px;padding:14px;
+    cursor:pointer;font:inherit;font-weight:700;font-size:15px;transition:transform .05s,border-color .15s}
+  .abtn:hover{border-color:#3b64b0}
+  .abtn:active{transform:translateY(1px)}
+  .idxline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);
+    border-radius:11px;padding:12px}
+  .idxline .lead{font-weight:600}
+  .cmp{font-weight:800;min-width:44px;font-size:18px}
+  input[type=number],#idxVal{width:92px;background:#0d1526;border:1px solid var(--line);color:var(--ink);border-radius:8px;
+    padding:9px;font:inherit;font-size:16px;text-align:center}
+  #idxVal:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.25)}
+  /* keyboard-shortcut chips */
+  .kb{display:inline-block;background:rgba(4,10,22,.45);border:1px solid rgba(255,255,255,.16);border-radius:5px;
+    padding:0 5px;font-size:11px;font-weight:700;letter-spacing:.3px;vertical-align:middle;margin-left:8px;opacity:.85}
+  .abtn .kb{margin-left:10px;background:#0d1526;border-color:var(--line);color:var(--muted)}
+  .kbhint{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;color:var(--muted);font-size:12px}
+  .kbhint kbd{margin-right:4px}
+  .cmp{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:8px;cursor:pointer;
+    padding:6px 10px;font:inherit}
+  .cmp:hover{border-color:#3b64b0}
+  /* count-down drill */
+  #cVal{width:120px;background:#0d1526;border:1px solid var(--line);color:var(--ink);border-radius:8px;
+    padding:9px;font:inherit;font-size:22px;font-weight:800;text-align:center;letter-spacing:1px}
+  #cVal:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,140,255,.25)}
+  #cCards .pcard{width:64px;height:88px;font-size:26px}
+  .vals{display:flex;gap:8px;flex-wrap:wrap}
+  .vals .vg{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-align:center}
+  .vals .vg b{display:block;font-size:17px}
+  .vals .vg span{color:var(--muted);font-size:12px;letter-spacing:.5px}
+  .vals .vg.pos b{color:var(--good)} .vals .vg.neg b{color:var(--bad)} .vals .vg.zero b{color:var(--muted)}
+  table.steps{font-size:13px}
+  table.steps th{color:var(--muted);font-weight:700;text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+  table.steps td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+  table.steps tr.bad td{background:rgba(255,107,107,.09)}
+  table.steps tr.first-bad td{box-shadow:inset 0 0 0 9999px rgba(255,107,107,.06)}
+  table.steps td.you.bad{color:var(--bad);font-weight:800}
+  table.steps td.you.ok{color:var(--good);font-weight:700}
+  table.steps td.rc{font-weight:700}
+  table.steps .cardsm{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .feedback{margin-top:14px;border-radius:11px;padding:14px;border:1px solid var(--line);display:none}
+  .feedback.show{display:block}
+  .feedback.ok{background:rgba(57,217,138,.12);border-color:#1f6f4b}
+  .feedback.no{background:rgba(255,107,107,.12);border-color:#7a2f2f}
+  .feedback .verdict{font-weight:800;margin-bottom:4px}
+  .feedback.ok .verdict{color:var(--good)}
+  .feedback.no .verdict{color:var(--bad)}
+  .feedback .exp{color:var(--ink)}
+  .feedback .note{color:var(--muted);font-size:13px;margin-top:6px}
+  kbd{background:#0d1526;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font:inherit;font-size:12px}
+  /* drawer */
+  .drawer-bg{position:fixed;inset:0;background:rgba(4,8,16,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .drawer-bg.show{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(680px,96vw);background:var(--panel);
+    border-left:1px solid var(--line);transform:translateX(100%);transition:transform .22s ease;z-index:50;
+    display:flex;flex-direction:column}
+  .drawer.show{transform:none}
+  .drawer .dhead{display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+  .drawer .dbody{overflow:auto;padding:16px}
+  table.mx{border-collapse:collapse;width:100%;font-size:13px}
+  table.mx th,table.mx td{border:1px solid var(--line);padding:6px 7px;text-align:center;white-space:nowrap}
+  table.mx th{background:var(--panel2);color:var(--muted);font-weight:700}
+  table.mx td.h{color:var(--muted)} /* hit-ish */
+  table.mx td.s{color:#bff3d3}
+  table.mx td.p{color:var(--warn);font-weight:700}
+  table.mx td.num{color:var(--ink)}
+  table.mx td.hl{background:rgba(79,140,255,.28);outline:2px solid var(--accent);font-weight:800}
+  /* cell picker */
+  table.mx.pick{margin-bottom:6px}
+  table.mx.pick td,table.mx.pick th.hdr{cursor:pointer;user-select:none;-webkit-user-select:none}
+  table.mx.pick td:hover{outline:2px solid var(--accent);outline-offset:-2px}
+  table.mx.pick th.hdr:hover{background:#2c3a5c;color:var(--ink)}
+  table.mx.pick th.corner{font-size:11px;line-height:1.2}
+  table.mx.pick td.off{color:#5b688a;background:repeating-linear-gradient(-45deg,transparent,transparent 4px,
+    rgba(255,255,255,.035) 4px,rgba(255,255,255,.035) 8px);text-decoration:line-through;font-weight:400}
+  table.mx.pick td.void{cursor:default;background:#131a2b}
+  table.mx.pick td.void:hover{outline:none}
+  .picktitle{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+  .picktitle h3{margin:0;font-size:14px}
+  .picktitle:first-child{margin-top:0}
+  .pickwrap{overflow-x:auto}
+  table.mx caption{caption-side:top;text-align:left;color:var(--muted);font-size:12px;margin-bottom:8px}
+  .legend{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.7}
+  /* summary */
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:6px 0 12px}
+  .stat .box{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;text-align:center}
+  .stat .box b{display:block;font-size:24px}
+  .stat .box span{color:var(--muted);font-size:12px}
+  ul.hist{list-style:none;margin:0;padding:0}
+  ul.hist li{border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;display:flex;
+    justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;background:var(--panel2)}
+  ul.hist li .meta{color:var(--muted)}
+  /* saved custom quizzes */
+  ul.presets{list-style:none;margin:0;padding:0}
+  ul.presets li{border:1px solid var(--line);border-radius:11px;padding:10px 12px;margin-bottom:8px;
+    background:var(--panel2);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  ul.presets .pinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+  ul.presets .pinfo b{font-size:14px}
+  ul.presets .meta{color:var(--muted);font-size:12px}
+  ul.presets button.btn{padding:8px 14px}
+  ul.presets button.del{color:var(--bad);font-weight:800;padding:8px 12px}
+  .miss td{border-bottom:1px solid var(--line);padding:5px 8px;font-size:13px}
+  .hide{display:none!important}
+  .pill{display:inline-block;background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--muted)}
+  footer.foot{color:var(--muted);font-size:12px;margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Advanced Omega II <small>Strategy-Index Trainer · Blackjack for Blood</small></h1>
+    <div class="row" style="gap:8px">
+      <button class="btn ghost" id="btnHistoryTop">Quiz history</button>
+      <button class="btn ghost" id="btnReset" title="Erase all saved progress">Reset all data</button>
+    </div>
+  </header>
+
+  <!-- ============ SETUP ============ -->
+  <section id="scSetup">
+    <div class="card" id="resumeCard" style="display:none">
+      <h2>Resume unfinished quiz?</h2>
+      <p class="hint" id="resumeInfo"></p>
+      <div class="row">
+        <button class="btn" id="btnResume">Resume</button>
+        <button class="btn ghost" id="btnDiscard">Discard &amp; start new</button>
+      </div>
+    </div>
+
+    <div class="card" id="countResumeCard" style="display:none">
+      <h2>Resume unfinished count-down?</h2>
+      <p class="hint" id="countResumeInfo"></p>
+      <div class="row">
+        <button class="btn" id="btnCountResume">Resume</button>
+        <button class="btn ghost" id="btnCountDiscard">Discard &amp; start new</button>
+      </div>
+    </div>
+
+    <div class="card" id="countCard">
+      <h2>Running-count drill</h2>
+      <p class="hint">Deal through a full 52-card deck two cards at a time and keep the Omega&nbsp;II
+        running count. Type each count and press <kbd>Enter</kbd> — no mouse needed. You aren't told
+        whether you were right until the deck is done.</p>
+      <div class="vals" id="countVals"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btnCount">Start count-down</button>
+        <span class="pill">26 questions · one deck · ends on 0</span>
+      </div>
+    </div>
+
+    <div class="card hide" id="customCard">
+      <h2>Custom quizzes</h2>
+      <p class="hint">Subsets you saved earlier — the tables, the rules, and exactly which entries were
+        switched on. <b>Start</b> deals one straight away; <b>Edit</b> opens it in the options screen.</p>
+      <ul class="presets" id="customList"></ul>
+    </div>
+
+    <div class="card" id="pickCard">
+      <h2>What do you want to be quizzed on?</h2>
+      <p class="hint">Pick one or more. Every hand-vs-dealer cell in each chosen table is asked once, in random order, plus extra questions for the tricky exceptional cases.</p>
+      <div class="cats" id="cats"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btnNext" disabled>Continue</button>
+        <span class="pill">Assumes a 1- or 2-deck game (true-count indices)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section id="scRules" class="hide">
+    <div class="card">
+      <h2>Quiz options</h2>
+      <p class="hint" id="rulesHint">Table rules change some of the correct index numbers, so we pin them down before starting.</p>
+
+      <div id="ruleDecks" style="margin-bottom:16px">
+        <div style="margin-bottom:6px;font-weight:600">Number of decks</div>
+        <div class="seg" data-seg="decks">
+          <button data-v="1" class="on">Single deck</button>
+          <button data-v="2">Double deck</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Only matters for one exceptional play — (7,7) vs 10 standing.</p>
+      </div>
+
+      <div id="ruleDas" style="margin-bottom:6px">
+        <div style="margin-bottom:6px;font-weight:600">Is doubling-down after a split allowed? (DAS)</div>
+        <div class="seg" data-seg="das">
+          <button data-v="no" class="on">No (DAS not allowed)</button>
+          <button data-v="yes">Yes (DAS allowed)</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Selects Table 7.5a (No DAS) vs 7.5b (DAS) for pair-splitting.</p>
+      </div>
+
+      <div id="ruleCells" style="margin-top:18px">
+        <div style="margin-bottom:6px;font-weight:600">Which table entries?</div>
+        <div class="row">
+          <button class="btn ghost" id="btnPickCells">Choose entries…</button>
+          <span class="pill" id="cellSummary"></span>
+          <button class="btn ghost hide" id="btnCellsAllRules">Turn all back on</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Every cell of the tables you picked is on by default —
+          switch off the ones you don't want asked.</p>
+      </div>
+
+      <div class="row" style="margin-top:18px">
+        <button class="btn ghost" id="btnBackSetup">Back</button>
+        <button class="btn" id="btnStart">Start quiz</button>
+        <button class="btn ghost" id="btnSavePreset">Save as custom quiz…</button>
+        <span class="pill hide" id="presetNote"></span>
+      </div>
+      <p class="hint" style="margin:10px 0 0">Saving keeps the tables, the rules and the entry
+        selection above under a name, ready on the landing page.</p>
+    </div>
+  </section>
+
+  <!-- ============ CELL PICKER ============ -->
+  <section id="scCells" class="hide">
+    <div class="card">
+      <div class="qtop">
+        <h2 style="margin:0">Choose which entries to quiz</h2>
+        <span class="counts" id="cellCount"></span>
+      </div>
+      <p class="hint">Click a cell to switch it off or on. Click a <b>row</b> or <b>column</b> header to flip
+        that whole row or column, or the top-left corner to flip the entire table. Greyed-out cells won't be asked.</p>
+      <div id="cellTables"></div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn" id="btnCellsDone">Done</button>
+        <button class="btn ghost" id="btnCellsAll">Turn all on</button>
+        <button class="btn ghost" id="btnCellsNone">Turn all off</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="scQuiz" class="hide">
+    <div class="card">
+      <div class="qtop">
+        <span class="catlbl" id="qCat"></span>
+        <span class="counts">Question <b id="qNum">1</b> / <b id="qTot">1</b> ·
+          <b id="qCorrect">0</b> right · <b id="qWrong">0</b> wrong · ⏱ <b id="qTime">00:00</b></span>
+      </div>
+      <div class="progress"><i id="qBar"></i></div>
+
+      <div class="table-felt">
+        <div class="felt-lbl" id="qHandLbl">Your hand</div>
+        <div class="cards">
+          <div class="cgroup">
+            <span class="who">You</span>
+            <div class="hand" id="qPlayer"></div>
+            <span class="vsub" id="qPlayerSub"></span>
+          </div>
+          <div class="cgroup">
+            <span class="who">Dealer shows</span>
+            <div class="hand" id="qDealer"></div>
+            <span class="vsub">&nbsp;</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ans" id="ansArea">
+        <div class="two">
+          <button class="abtn" id="aYes"></button>
+          <button class="abtn" id="aNo"></button>
+        </div>
+        <div class="idxline">
+          <span class="lead" id="idxLead"></span>
+          <button class="cmp" id="cmpToggle" title="Switch between ≥ and < — backslash key">&ge;</button>
+          <input type="text" id="idxVal" inputmode="numeric" autocomplete="off" spellcheck="false"
+                 placeholder="±TC">
+          <button class="btn" id="aIdx">Submit index <span class="kb">num ⏎</span></button>
+        </div>
+        <div class="kbhint">
+          <span><kbd>num /</kbd> left answer</span>
+          <span><kbd>num *</kbd> right answer</span>
+          <span><kbd>\</kbd> flip ≥ / &lt;</span>
+          <span><kbd>0-9 −</kbd> index</span>
+          <span><kbd>num ⏎</kbd> submit</span>
+          <span><kbd>⏎</kbd> next question</span>
+        </div>
+      </div>
+
+      <div class="feedback" id="fb">
+        <div class="verdict" id="fbVerdict"></div>
+        <div class="exp" id="fbExp"></div>
+        <div class="note" id="fbNote"></div>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <button class="btn ghost" id="btnTable">▤ Show the table</button>
+        <div class="spacer"></div>
+        <button class="btn warn" id="btnStop">Stop quiz</button>
+        <button class="btn hide" id="btnNextQ">Next → <span class="kb">⏎</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNT-DOWN DRILL ============ -->
+  <section id="scCount" class="hide">
+    <div class="card">
+      <div class="qtop">
+        <span class="catlbl">Omega II running count</span>
+        <span class="counts">Pair <b id="cNum">1</b> / <b id="cTot">26</b> ·
+          <b id="cLeft">52</b> cards left · ⏱ <b id="cTime">00:00</b></span>
+      </div>
+      <div class="progress"><i id="cBar"></i></div>
+
+      <div class="table-felt">
+        <div class="felt-lbl">Next two cards</div>
+        <div class="cards"><div class="hand" id="cCards"></div></div>
+        <div class="vsub" id="cSeen"></div>
+      </div>
+
+      <div class="idxline">
+        <span class="lead">Running count is</span>
+        <input type="text" id="cVal" inputmode="numeric" autocomplete="off"
+               spellcheck="false" placeholder="±RC">
+        <button class="btn" id="cSubmit">Enter →</button>
+        <div class="spacer"></div>
+        <span class="pill">Type a number, press <kbd>Enter</kbd></span>
+      </div>
+
+      <div class="row" style="margin-top:16px">
+        <div class="spacer"></div>
+        <button class="btn warn" id="btnCountQuit">Quit drill</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COUNT-DOWN SUMMARY ============ -->
+  <section id="scCountDone" class="hide">
+    <div class="card">
+      <h2 id="cDoneTitle">Count-down complete</h2>
+      <div class="stat" id="cDoneStat"></div>
+      <p class="hint" id="cDoneNote"></p>
+      <h2 style="margin-top:8px">Step by step</h2>
+      <div style="overflow:auto">
+        <table style="width:100%;border-collapse:collapse" id="cStepTable"></table>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="btnCountAgain">Run another deck</button>
+        <button class="btn ghost" id="btnCountMenu">Back to menu</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your count-down history</h2>
+      <ul class="hist" id="cHistList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ SUMMARY ============ -->
+  <section id="scDone" class="hide">
+    <div class="card">
+      <h2 id="doneTitle">Quiz complete</h2>
+      <div class="stat" id="doneStat"></div>
+      <div id="missWrap">
+        <h2 style="margin-top:8px">Missed cells</h2>
+        <table style="width:100%;border-collapse:collapse" id="missTable"></table>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn" id="btnAgain">New quiz</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Your quiz history</h2>
+      <ul class="hist" id="histList"></ul>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY (standalone page) ============ -->
+  <section id="scHistory" class="hide">
+    <div class="card">
+      <div class="qtop">
+        <h2 style="margin:0">Quiz history</h2>
+        <span class="counts" id="histSummary"></span>
+      </div>
+      <p class="hint">Every quiz you've started, newest first — including how long you spent and how far you got.</p>
+      <ul class="hist" id="histListPage"></ul>
+    </div>
+    <div class="card">
+      <div class="qtop">
+        <h2 style="margin:0">Count-down drills</h2>
+        <span class="counts" id="cHistSummary"></span>
+      </div>
+      <p class="hint">Every running-count drill you've run, newest first.</p>
+      <ul class="hist" id="cHistListPage"></ul>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="btnHistBack">← Back</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    Index numbers transcribed from Bryce Carlson, <i>Blackjack for Blood</i>, Ch.&nbsp;7 (Advanced Omega II).
+    Take the action when the true count is at/over the index. Priority: Surrender › Split › Double › Stand/Draw.
+    All progress is stored locally in your browser.
+  </footer>
+</div>
+
+<!-- drawer -->
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead">
+    <h2 id="drawerTitle" style="margin:0">Table</h2>
+    <button class="btn ghost" id="drawerClose">Close</button>
+  </div>
+  <div class="dbody" id="drawerBody"></div>
+</aside>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
